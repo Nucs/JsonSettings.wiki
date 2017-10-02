@@ -68,4 +68,5 @@ SettingsBag Settings = JsonSettings.Load<SettingsBag>("config.json").EnableAutos
 //Unavailable for hardcoded settings yet! (ty netstandard2.0 for not being awesome on proxies)
 //Step 2:
 Settings.AsDynamic().key = "wow"; //BOOM! SAVED!
+Settings["key"] = "wow two"; //BOOM! SAVED!
 ```
