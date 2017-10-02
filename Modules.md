@@ -9,8 +9,27 @@ The most basic example I can show is a module that saves the file as base64 inst
 * [Base64Module](https://github.com/Nucs/JsonSettings/blob/master/src/Modulation/Base64Module.cs) (extension: `.WithBase64()`)
 
 ## Execution Order
+The events are many to allow as much interception as possible.<br>
+The event handler do not return any data but instead they pass the reference to the object that will be used in the next stage therefore anything that is passed with ref can be modified.<br>
+**Loading**
+```C#
+event BeforeLoadHandler BeforeLoad(ref string source); //source is the file that will be loaded.
+event DecryptHandler Decrypt(ref byte[] data);
+event AfterDecryptHandler AfterDecrypt(ref byte[] data);
+event BeforeDeserializeHandler BeforeDeserialize(ref string data);
+event AfterDeserializeHandler AfterDeserialize();
+event AfterLoadHandler AfterLoad();
+```
 
-
+**Saving**
+```C#
+event BeforeSaveHandler BeforeSave(ref string destinition);
+event BeforeSerializeHandler BeforeSerialize();
+event AfterSerializeHandler AfterSerialize(ref string data);
+event EncryptHandler Encrypt(ref byte[] data);
+event AfterEncryptHandler AfterEncrypt(ref byte[] data);
+event AfterSaveHandler AfterSave(string destinition);
+```
 ## Cryptography / Encoding Decoding
 When attaching to `OnEncrypt` event, it'll push to the end of the event queue - meaning it will receive the data after all the events/modules that were attached to it before.<br>
 When attaching to `OnDecrypt`, it is pushed to the beginning of the event queue.<br>
