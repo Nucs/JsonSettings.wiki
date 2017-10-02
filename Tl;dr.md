@@ -1,5 +1,5 @@
 # nucs.JsonSettings
-After coping with dozen of over-complicated settings solutions I've decided to write my own to keep it as simple as possible.
+After coping with half a dozen of over-complicated settings solutions I've decided to write my own to keep it as simple as possible.
 Two classes, one for plain text settings and the other for encrypted settings file
 
 ## Tl;dr
@@ -7,8 +7,11 @@ Two classes, one for plain text settings and the other for encrypted settings fi
 JsonSettings is the abstract-most class that also inherits ISavable.
 Here is a self explanatory example to how and what:
 
+* **I want a hardcoded settings file**
 ```C#
+//Step 1: create a class and inherit JsonSettings
 class MySettings : JsonSettings {
+    //Step 2: override a default FileName or keep it empty. Just make sure to specify it when calling Load!
     //This is used for default saving and loading so you won't have to specify the filename/path every time.
     //Putting just a filename without folder will put it inside the executing file's directory.
     public override string FileName { get; set; } = "TheDefaultFilename.extension"; //for loading and saving.
@@ -19,64 +22,50 @@ class MySettings : JsonSettings {
     public int SomeNumberWithDefaultValue { get; set; } = 1;
 
     #endregion
-
+    //Step 3: Override parent's constructors
     public MySettings() { }
     public MySettings(string fileName) : base(fileName) { }
 }
+//Step 4: Load
+public MySettings Settings = JsonSettings.Load<MySettings>("config.json"); //relative path to executing file.
+//Step 5: Pwn.
+Settings.SomeProperty = "ok";
+SomeProperty.Save();
 ```
 
-Then you can load it anywhere and save any time.<br>
-Note: changing properties does not write to file unless you call `Save()`.
+* **I want a dynamic settings**
 ```C#
-var settings = JsonSettings.Load<MySettings>(); //Load from FileName value in a newly constructed MySettings.
-var settings = JsonSettings.Load<MySettings>("C:/folder/somefile.extension"); //Load from specific location.
-settings.SomeProperty = "somevalue";
-settings.Save();
+//Step 1: Just load it, it'll be created if doesn't exist.
+public SettingsBag Settings = JsonSettings.Load<SettingsBag>("config.json");
+//Step 2: use!
+Settings["key"]  = "dat value tho";
+Settings["key2"] = 123; //dat number tho
+dynamic dyn = Settings.AsDynamic();
+if ((int?)dyn.key2==123)
+    Console.WriteLine("explode");
+dyn.Save(); /* or */ Settings.Save();
 ```
-
-### EncryptedJsonSettings (Encrypted settings file)
-Encrypted settings uses [Rijndael256](https://github.com/2Toad/Rijndael256) for a cross-platform cryptography.<br>
-The encryption/decryption configuration are: KeySize.Aes256, rest is default.<br>
-
-Encrypted settings writing approach is not different from `JsonSettings`.<br>
-The only major difference is that you'll need to pass a password/key during loading/construction.
-
+* **I want a encrypted settings file**
 ```C#
-class MyEncryptedSettings : EncryptedJsonSettings {
-    //This is used for default saving and loading so you won't have to specify the filename/path every time.
-    //Putting just a filename without folder will put it inside the executing file's directory.
-    public override string FileName { get; set; } = "TheDefaultFilename"; //for loading and saving.
+MySettings Settings = JsonSettings.Load<MySettings>("config.json", q=>q.WithEncryption("mysupersecretpassword"));
+SettingsBag Settings = JsonSettings.Load<SettingsBag>("config.json", q=>q.WithEncryption("mysupersecretpassword"));
+//or
+MySettings Settings = JsonSettings.Configure<MySettings>("config.json")
+                     .WithEncryption("mysupersecretpassword")
+               //or: .WithModule<RijndaelModule>("pass");
+                     .LoadNow();
 
-    #region Settings
+SettingsBag Settings = JsonSettings.Configure<SettingsBag>("config.json")
+                     .WithEncryption("mysupersecretpassword")
+               //or: .WithModule<RijndaelModule>("pass");
+                     .LoadNow();
 
-    public string SomeProperty { get; set; }
-    public int SomeNumberWithDefaultValue { get; set; } = 1;
-
-    #endregion
-
-    public MyEncryptedSettings() { }
-    public MyEncryptedSettings(string password) : base(password) { }
-    public MyEncryptedSettings(string password, string fileName = "##DEFAULT##") : base(password, fileName) { }
-    public MyEncryptedSettings(SecureString password) : base(password) { }
-    public MyEncryptedSettings(SecureString password, string fileName = "##DEFAULT##") : base(password, fileName) { }
-}
 ```
-And the execution is quite similar too, just `EncryptedJsonSettings` is used instead of `JsonSettings`.
+* **I want settings to auto save when changed**
 ```C#
-var settings = EncryptedJsonSettings.Load<MyEncryptedSettings>("MySafePassword"); //Load from FileName value in a newly constructed MySettings.
-var settings = EncryptedJsonSettings.Load<MyEncryptedSettings>("MySafePassword","C:/folder/somefile.extension"); //Load from specific location.
-//Note: SecureString can be also used.
-settings.SomeProperty = "somevalue";
-settings.Save();
-```
-
-### Bags - Easiest so far
-To even make it much easier, `SettingsBag` and `EncryptedSettingsBag` were invented.
-Add, delete, change properties on the fly as you develop.
-```C#
-var settings = EncryptedJsonSettings.Load<EncryptedSettingsBag>("password").EnableAutosave();
-var settings = JsonSettings.Load<SettingsBag>().EnableAutosave();
-settings["key"] = 123; //Already saved to file.
-if ((int?)settings["key"]!=123)
-    //do something
+//Step 1:
+SettingsBag Settings = JsonSettings.Load<SettingsBag>("config.json").EnableAutosave();
+//Unavailable for hardcoded settings yet! (ty netstandard2.0 for not being awesome on proxies)
+//Step 2:
+Settings.AsDynamic().key = "wow"; //BOOM! SAVED!
 ```
