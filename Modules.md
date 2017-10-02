@@ -10,7 +10,7 @@ The most basic example I can show is a module that saves the file as base64 inst
 
 ## Execution Order
 The events are many to allow as much interception as possible.<br>
-The event handler do not return any data but instead they pass the reference to the object that will be used in the next stage therefore anything that is passed with ref can be modified.<br>
+The event handlers do not return any data but instead they receive a reference of the object that can be modified and will be used in the next stage.<br>
 **Loading**
 ```C#
 event BeforeLoadHandler BeforeLoad(ref string source); //source is the file that will be loaded.
