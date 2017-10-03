@@ -1,1 +1,1 @@
-Welcome to the JsonSettings wiki!
+Welcome, Feel free to read the tl;dr version.
