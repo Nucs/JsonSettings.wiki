@@ -4,8 +4,8 @@ Two classes, one for plain text settings and the other for encrypted settings fi
 
 ## Tl;dr
 ### JsonSettings (Plain text settings)
-JsonSettings is the abstract-most class that also inherits ISavable.
-Here is a self explanatory example to how and what:
+JsonSettings is the base abstract class that inherits ISavable.
+Here is a self explanatory quicky of to how and what:
 
 * **I want a hardcoded settings file**
 ```C#
