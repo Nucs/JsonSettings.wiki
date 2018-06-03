@@ -1,4 +1,3 @@
-# Autosave
 `nucs.JsonSettings.Autosave` is an package that provides an extension to `JsonSettings` that allows you to wrap a class via transparent proxy to autosave everytime a property/setting change.
 
 ```C#
