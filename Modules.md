@@ -1,5 +1,5 @@
 # Modules
-Modules were made to make your life easier.<br>
+Modules were created for intercepting the library and saving class.<br>
 A reasonably good API is available to intercept almost every stage during loading and saving of a file.<br>
 <br>
 The most basic example I can show is a module that saves the file as base64 instead of readable string (see [this](https://github.com/Nucs/JsonSettings/blob/master/src/Modulation/Base64Module.cs)).
