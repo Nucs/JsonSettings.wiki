@@ -10,4 +10,4 @@ x.Property = "value"; //saved.
 Requirements:
 * All properties must be `virtual`, if a property is not virtual then it'll not set `Save`.
 * Settings class mustn't be a nested class (Castle.Core requirement).
-* Call `EnableAutosave/EnableIAutosave` after loading the settings.
+* Call `EnableAutosave/EnableIAutosave` after loading/creating the settings.
